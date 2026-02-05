@@ -1,0 +1,1275 @@
+/* ═══════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  overflow: hidden;
+  height: 100%;
+}
+
+body {
+  font-family: 'Lato', sans-serif; /* Clean sans-serif for body */
+  font-weight: 300;
+  color: #4a3333;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffebee, #fce4ec); /* Blush pink, beige, white */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   CANVAS PARTICLES
+   ═══════════════════════════════════════════ */
+#particles-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════
+   LOADING SCREEN
+   ═══════════════════════════════════════════ */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(135deg, #fce4ec, #ffebee); /* Soft gradient background */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+#loader .heart-loader {
+  width: 60px; height: 60px;
+  animation: heartbeat 1s ease-in-out infinite;
+}
+#loader .heart-loader svg { width: 100%; height: 100%; fill: #e91e63; /* Red/Blush pink */ }
+#loader p {
+  margin-top: 24px;
+  font-family: 'Great Vibes', cursive; /* Elegant script font */
+  font-size: 1.6rem;
+  color: #e91e63; /* Blush pink/red */
+  letter-spacing: 1px;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.25); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.2); }
+}
+
+/* ═══════════════════════════════════════════
+   MUSIC TOGGLE
+   ═══════════════════════════════════════════ */
+#music-toggle {
+  position: fixed;
+  top: 20px; right: 20px;
+  z-index: 1000;
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease;
+  color: #f0c8c8;
+  font-size: 18px;
+}
+#music-toggle:hover { background: rgba(233,30,99,0.35); border-color: rgba(255,255,255,0.4); }
+#music-toggle .bars {
+  display: flex; align-items: center; gap: 2.5px; height: 18px;
+}
+#music-toggle .bars span {
+  display: block; width: 3px; background: #e91e63; /* Blush pink/red */ border-radius: 2px;
+  animation: none; height: 6px;
+}
+#music-toggle.playing .bars span { animation: bar-bounce 0.8s ease-in-out infinite alternate; }
+#music-toggle.playing .bars span:nth-child(1) { animation-delay: 0s; }
+#music-toggle.playing .bars span:nth-child(2) { animation-delay: 0.15s; }
+#music-toggle.playing .bars span:nth-child(3) { animation-delay: 0.3s; }
+#music-toggle.playing .bars span:nth-child(4) { animation-delay: 0.45s; }
+@keyframes bar-bounce {
+  0% { height: 4px; }
+  100% { height: 18px; }
+}
+
+/* ═══════════════════════════════════════════
+   PROGRESS INDICATOR
+   ═══════════════════════════════════════════ */
+#progress {
+  position: fixed;
+  top: 22px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex; align-items: center; gap: 8px;
+}
+#progress .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transition: all 0.5s ease;
+  cursor: pointer;
+}
+#progress .dot.active {
+  background: #e91e63; /* Red/Blush pink */
+  box-shadow: 0 0 10px rgba(233,30,99,0.6);
+  transform: scale(1.3);
+}
+#progress-text {
+  position: fixed;
+  top: 42px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  font-size: 0.7rem;
+  color: rgba(233,30,99,0.7); /* Blush pink/red */
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* ═══════════════════════════════════════════
+   PAGE CONTAINER
+   ═══════════════════════════════════════════ */
+#pages-container {
+  width: 100%; height: 100%;
+  position: relative;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 60px 24px 100px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+  text-align: center;
+  background-color: rgba(255, 255, 255, 0.9);
+  z-index: 2;
+}
+.page.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ═══════════════════════════════════════════
+   PAGE BACKGROUNDS
+   ═══════════════════════════════════════════ */
+.page--rose     { background: linear-gradient(160deg, #f8c8dc 0%, #f4a7bb 40%, #fce4ec 100%); } /* Blush pinks */
+.page--propose  { background: linear-gradient(160deg, #fce4ec 0%, #f8c8dc 40%, #f4a7bb 100%); }
+.page--chocolate{ background: linear-gradient(160deg, #d2b48c 0%, #c49a65 40%, #a0522d 100%); } /* Cocoa tones */
+.page--teddy    { background: linear-gradient(160deg, #fce4ec 0%, #fff0f5 40%, #ffebee 100%); } /* Soft pinks/beiges */
+.page--promise  { background: linear-gradient(160deg, #f0f4f7 0%, #e8eaf6 40%, #e0e0eb 100%); } /* Minimal, light tones */
+.page--hug      { background: linear-gradient(160deg, #fce4ec 0%, #ffe0b2 40%, #ffccbc 100%); } /* Warm tones */
+.page--kiss     { background: linear-gradient(160deg, #ffcdd2 0%, #ef9a9a 40%, #e57373 100%); } /* Romantic reds */
+.page--valentine{ background: linear-gradient(160deg, #ff8a80 0%, #ff5252 40%, #ff1744 100%); } /* Full red climax */
+
+/* ═══════════════════════════════════════════
+   FLOATING ELEMENTS (Subtle background details)
+   ═══════════════════════════════════════════ */
+.page::before {
+  content: '';
+  position: absolute;
+  top: -150px; right: -150px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(233,30,99,0.08) 0%, transparent 70%); /* Blush pink */
+  pointer-events: none;
+}
+.page::after {
+  content: '';
+  position: absolute;
+  bottom: -100px; left: -100px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,215,0,0.06) 0%, transparent 70%); /* Soft gold */
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════
+   CONTENT STYLING
+   ═══════════════════════════════════════════ */
+.page-content {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.8);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  margin-top: 20px;
+}
+
+.day-label {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #e91e63; /* Blush pink/red */
+  margin-bottom: 12px;
+  font-weight: 400;
+}
+
+.page-icon {
+  font-size: 3.5rem;
+  margin-bottom: 20px;
+  display: inline-block;
+  animation: gentlePulse 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 20px rgba(233,30,99,0.3)); /* Blush pink/red */
+}
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.page-title {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2.8rem, 8vw, 4.5rem);
+  color: #d81b60; /* Deeper red */
+  margin-bottom: 10px;
+  line-height: 1.2;
+  text-shadow: 0 2px 30px rgba(233,30,99,0.2);
+}
+
+.page-subtitle {
+  font-family: 'Playfair Display', serif; /* Elegant serif */
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  color: #777;
+  font-style: italic;
+  margin-bottom: 32px;
+  letter-spacing: 1px;
+}
+
+.divider {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e91e63, transparent); /* Blush pink/red */
+  margin: 0 auto 32px;
+}
+
+.page-message {
+  font-family: 'Lora', serif;
+  font-size: clamp(1rem, 3vw, 1.15rem);
+  line-height: 1.7;
+  color: #555;
+  margin-bottom: 28px;
+  font-weight: 400;
+}
+
+.page-quote {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: #e91e63; /* Blush pink/red */
+  margin-bottom: 15px;
+  line-height: 1.4;
+  text-shadow: 0 2px 20px rgba(233,30,99,0.15);
+}
+
+.page-quote-attr {
+  font-size: 0.8rem;
+  color: #999;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+
+/* ═══════════════════════════════════════════
+   ROSE DAY — ROSE COLOR CARDS
+   ═══════════════════════════════════════════ */
+.rose-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.rose-card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(233,30,99,0.15);
+  border-radius: 16px;
+  padding: 20px 14px;
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.rose-card:hover {
+  transform: translateY(-5px);
+  background: rgba(255,255,255,1);
+  box-shadow: 0 10px 25px rgba(233,30,99,0.15);
+  border-color: #e91e63;
+}
+
+.rose-card .rose-icon {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.rose-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: #d81b60;
+  margin-bottom: 8px;
+}
+
+.rose-card p {
+  font-family: 'Lora', serif;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #777;
+}
+
+/* ═══════════════════════════════════════════
+   ROSE DAY — FALLING PETALS
+   ═══════════════════════════════════════════ */
+.petals-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.petal {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: radial-gradient(ellipse, #e63946 0%, #ff6b81 100%);
+  border-radius: 50% 0 50% 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: petalFall linear infinite;
+}
+
+@keyframes petalFall {
+  0% { opacity: 0; transform: translateY(-10%) rotate(0deg) translateX(0); }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.5; }
+  100% { opacity: 0; transform: translateY(110vh) rotate(720deg) translateX(100px); }
+}
+
+/* ═══════════════════════════════════════════
+   PROPOSE DAY — BUTTONS & INTERACTION
+   ═══════════════════════════════════════════ */
+.propose-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.btn-propose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 36px;
+  border: 1.5px solid #e91e63;
+  background: #e91e63;
+  color: white;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  backdrop-filter: blur(5px);
+  letter-spacing: 1px;
+  box-shadow: 0 5px 15px rgba(233,30,99,0.3);
+}
+.btn-propose:hover {
+  background: #d81b60;
+  border-color: #d81b60;
+  transform: scale(1.05);
+  box-shadow: 0 7px 20px rgba(233,30,99,0.4);
+}
+.btn-propose.clicked {
+  background: #c2185b;
+  border-color: #c2185b;
+  box-shadow: 0 0 40px rgba(233,30,99,0.5);
+}
+
+.btn-no {
+  padding: 14px 36px;
+  border: 1px solid rgba(233,30,99,0.3);
+  background: rgba(255,255,255,0.5);
+  color: #999;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.btn-no:hover {
+  transform: scale(0.9);
+  opacity: 0.5;
+}
+
+/* ═══════════════════════════════════════════
+   PROPOSE DAY — GAME LAUNCH
+   ═══════════════════════════════════════════ */
+.love-game-launch {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.game-hint {
+  font-family: 'Lora', serif;
+  font-size: 0.9rem;
+  color: #999;
+  margin-bottom: 12px;
+}
+
+.btn-play-game {
+  padding: 14px 36px;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+  background: linear-gradient(135deg, #e91e63, #9c27b0);
+  color: #fff;
+  box-shadow: 0 5px 20px rgba(233,30,99,0.3);
+  transition: all 0.3s ease;
+  letter-spacing: 1px;
+}
+
+.btn-play-game:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 30px rgba(233,30,99,0.5);
+}
+
+/* ═══════════════════════════════════════════
+   PROPOSE DAY — QUOTE CARDS
+   ═══════════════════════════════════════════ */
+.propose-quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.propose-quote-card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(233,30,99,0.12);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.propose-quote-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(233,30,99,0.12);
+  border-color: rgba(233,30,99,0.3);
+}
+
+.heart-icon-card {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.propose-quote-card p {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #777;
+}
+
+/* ═══════════════════════════════════════════
+   CHOCOLATE DAY — FACTS CARDS
+   ═══════════════════════════════════════════ */
+.choco-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.choco-card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(160,82,45,0.15);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.choco-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(160,82,45,0.15);
+  border-color: rgba(160,82,45,0.4);
+}
+
+.choco-card .choco-icon {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.choco-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: #8d6e63;
+  margin-bottom: 8px;
+}
+
+.choco-card p {
+  font-family: 'Lora', serif;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #777;
+}
+
+/* ═══════════════════════════════════════════
+   TEDDY DAY — MESSAGE CARDS
+   ═══════════════════════════════════════════ */
+.teddy-messages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.teddy-card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(233,30,99,0.1);
+  border-radius: 16px;
+  padding: 20px 14px;
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.teddy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(233,30,99,0.1);
+  border-color: rgba(233,30,99,0.3);
+}
+
+.teddy-card .teddy-icon {
+  font-size: 2.8rem;
+  margin-bottom: 10px;
+  display: block;
+  animation: wiggle 2s ease-in-out infinite;
+}
+
+.teddy-card h3 {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.2rem;
+  color: #d81b60;
+  margin-bottom: 8px;
+}
+
+.teddy-card p {
+  font-family: 'Lora', serif;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #777;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+/* ═══════════════════════════════════════════
+   PROMISE CARDS
+   ═══════════════════════════════════════════ */
+.promise-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.promise-card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(233,30,99,0.2);
+  border-radius: 14px;
+  padding: 18px 22px;
+  text-align: left;
+  backdrop-filter: blur(5px);
+  transition: all 0.4s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+.promise-card:hover {
+  background: rgba(255,255,255,1);
+  border-color: #e91e63;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+.promise-card .promise-num {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.6rem;
+  color: #e91e63;
+  margin-bottom: 4px;
+}
+.promise-card p {
+  font-family: 'Lora', serif;
+  font-size: 0.95rem;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   PROMISE DAY — WRITE YOUR PROMISE
+   ═══════════════════════════════════════════ */
+.promise-writer {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.promise-writer h3 {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.6rem;
+  color: #e91e63;
+  margin-bottom: 16px;
+}
+
+.promise-textarea {
+  width: 100%;
+  min-height: 120px;
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(233,30,99,0.2);
+  border-radius: 14px;
+  padding: 16px;
+  color: #555;
+  font-family: 'Lora', serif;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.promise-textarea::placeholder { color: rgba(0,0,0,0.25); }
+.promise-textarea:focus { border-color: #e91e63; }
+
+.promise-save-btn {
+  margin-top: 14px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #e91e63, #d81b60);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 1px;
+}
+
+.promise-save-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 5px 20px rgba(233,30,99,0.4);
+}
+
+.promise-saved {
+  margin-top: 12px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.2rem;
+  color: #e91e63;
+  display: none;
+}
+
+/* ═══════════════════════════════════════════
+   HUG DAY — TYPES OF HUGS
+   ═══════════════════════════════════════════ */
+.hug-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.hug-type-card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(255,152,0,0.15);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.4s ease;
+}
+
+.hug-type-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(255,152,0,0.15);
+  border-color: rgba(255,152,0,0.4);
+}
+
+.hug-type-card .hug-emoji {
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.hug-type-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: #e65100;
+  margin-bottom: 6px;
+}
+
+.hug-type-card p {
+  font-family: 'Lora', serif;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #777;
+}
+
+/* ═══════════════════════════════════════════
+   KISS DAY — POETRY CARDS
+   ═══════════════════════════════════════════ */
+.kiss-poetry {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.kiss-poem-card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(198,40,40,0.15);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.kiss-poem-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(198,40,40,0.04) 0%, transparent 70%);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg); }
+}
+
+.kiss-poem-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(198,40,40,0.15);
+  border-color: rgba(198,40,40,0.3);
+}
+
+.kiss-poem-card .kiss-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  display: block;
+  position: relative;
+}
+
+.kiss-poem-card p {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #666;
+  position: relative;
+}
+
+.kiss-poem-card .poem-author {
+  font-family: 'Lato', sans-serif;
+  font-style: normal;
+  font-size: 0.8rem;
+  color: #aaa;
+  margin-top: 10px;
+  display: block;
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════
+   VALENTINE'S DAY — BANNER
+   ═══════════════════════════════════════════ */
+.valentine-banner {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  color: #d81b60;
+  margin: 10px 0 25px;
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px rgba(233,30,99,0.2), 0 0 30px rgba(233,30,99,0.1); }
+  to { text-shadow: 0 0 20px rgba(233,30,99,0.4), 0 0 60px rgba(233,30,99,0.15); }
+}
+
+/* ═══════════════════════════════════════════
+   VALENTINE'S DAY — TIMELINE
+   ═══════════════════════════════════════════ */
+.timeline-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: #d81b60;
+  margin-bottom: 16px;
+}
+
+.valentine-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.timeline-item {
+  background: rgba(255,255,255,0.85);
+  border: 1px solid rgba(233,30,99,0.1);
+  border-radius: 12px;
+  padding: 14px 6px;
+  transition: all 0.4s ease;
+  cursor: pointer;
+  text-align: center;
+}
+
+.timeline-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(233,30,99,0.12);
+  border-color: rgba(233,30,99,0.3);
+}
+
+.timeline-item--active {
+  border-color: rgba(233,30,99,0.4);
+  background: rgba(233,30,99,0.08);
+  box-shadow: 0 4px 15px rgba(233,30,99,0.15);
+}
+
+.timeline-item .tl-icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+.timeline-item .tl-day { font-size: 0.65rem; color: #aaa; margin-bottom: 2px; }
+.timeline-item .tl-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.75rem;
+  color: #d81b60;
+}
+
+.heart-big {
+  font-size: 4rem;
+  display: inline-block;
+  animation: heartBeat 1.2s ease-in-out infinite;
+  margin: 16px 0;
+}
+
+@keyframes heartBeat {
+  0% { transform: scale(1); }
+  14% { transform: scale(1.15); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.15); }
+  70% { transform: scale(1); }
+}
+
+/* ═══════════════════════════════════════════
+   INTERACTIVE BUTTON (Propose Day)
+   ═══════════════════════════════════════════ */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 32px;
+  border: 1px solid #e91e63;
+  background: transparent;
+  color: #e91e63;
+  border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 400;
+  backdrop-filter: blur(5px);
+  margin-top: 10px;
+}
+.nav-btn:hover {
+  border-color: #d81b60;
+  background: #e91e63;
+  color: white;
+  transform: translateY(-2px);
+}
+.nav-btn .arrow {
+  transition: transform 0.3s ease;
+  font-size: 1rem;
+}
+.nav-btn:hover .arrow { transform: translateX(4px); }
+
+.nav-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.nav-btn--back:hover .arrow { transform: translateX(-4px); }
+
+/* ═══════════════════════════════════════════
+   VALENTINE FINALE
+   ═══════════════════════════════════════════ */
+.finale-letter {
+  background: rgba(255,255,255,0.95);
+  border: 1px solid #e91e63;
+  border-radius: 20px;
+  padding: 36px 28px;
+  margin-bottom: 32px;
+  backdrop-filter: blur(5px);
+  text-align: left;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+.finale-letter .salutation {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.8rem;
+  color: #e91e63;
+  margin-bottom: 18px;
+}
+.finale-letter p {
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  color: #444;
+  line-height: 1.8;
+  margin-bottom: 14px;
+}
+.finale-letter .sign-off {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.6rem;
+  color: #e91e63;
+  margin-top: 24px;
+  text-align: right;
+}
+
+.btn-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 40px;
+  border: 1.5px solid #d81b60;
+  background: linear-gradient(135deg, #e91e63, #d81b60);
+  color: white;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 25px rgba(233,30,99,0.4);
+}
+.btn-replay:hover {
+  background: linear-gradient(135deg, #d81b60, #c2185b);
+  border-color: #c2185b;
+  transform: scale(1.05);
+  box-shadow: 0 10px 30px rgba(233,30,99,0.5);
+}
+
+/* ═══════════════════════════════════════════
+   CONFETTI CANVAS
+   ═══════════════════════════════════════════ */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════
+   REVEAL ANIMATIONS
+   ═══════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.15s; }
+.reveal-delay-2 { transition-delay: 0.3s; }
+.reveal-delay-3 { transition-delay: 0.45s; }
+.reveal-delay-4 { transition-delay: 0.6s; }
+.reveal-delay-5 { transition-delay: 0.75s; }
+.reveal-delay-6 { transition-delay: 0.9s; }
+.reveal-delay-7 { transition-delay: 1.05s; }
+.reveal-delay-8 { transition-delay: 1.2s; }
+
+/* ═══════════════════════════════════════════
+   EXPANDING HEARTS (Hug Day)
+   ═══════════════════════════════════════════ */
+.expanding-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.expanding-hearts .ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px; height: 80px;
+  border: 1px solid rgba(233,30,99,0.3);
+  border-radius: 50%;
+  animation: expandRing 4s ease-out infinite;
+}
+.expanding-hearts .ring:nth-child(2) { animation-delay: 1s; }
+.expanding-hearts .ring:nth-child(3) { animation-delay: 2s; }
+.expanding-hearts .ring:nth-child(4) { animation-delay: 3s; }
+@keyframes expandRing {
+  0% { width: 80px; height: 80px; opacity: 0.5; }
+  100% { width: 600px; height: 600px; opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════
+   SPARKLE (Valentine's Day)
+   ═══════════════════════════════════════════ */
+.sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sparkle {
+  position: absolute;
+  width: 4px; height: 4px;
+  background: #ffcc00;
+  border-radius: 50%;
+  animation: twinkle 2s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(255,204,0,0.6);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* ═══════════════════════════════════════════
+   CATCH THE LOVE GAME OVERLAY
+   ═══════════════════════════════════════════ */
+.love-game-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  display: none;
+  font-family: 'Lato', sans-serif;
+}
+
+.love-game-overlay.active {
+  display: block;
+}
+
+.love-game-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #fff0f3 0%, #ffccd5 100%);
+}
+
+.love-game-overlay .lg-ui-layer {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.love-game-overlay .lg-score-board {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 10px 20px;
+  border-radius: 30px;
+  box-shadow: 0 4px 15px rgba(255, 77, 109, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+  color: #c9184a;
+  font-size: 0.95rem;
+}
+
+.lg-progress-bar {
+  width: 150px;
+  height: 15px;
+  background: #ffe5ec;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #ff8fa3;
+}
+
+.lg-progress-bar .lg-love-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff4d6d, #c9184a);
+  transition: width 0.3s ease-out;
+}
+
+.lg-close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  border: none;
+  cursor: pointer;
+  font-size: 1.4rem;
+  color: #c9184a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+  transition: all 0.3s;
+}
+
+.lg-close-btn:hover {
+  background: #c9184a;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.lg-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 240, 243, 0.92);
+  z-index: 20;
+  text-align: center;
+  padding: 20px;
+}
+
+.lg-screen.lg-active {
+  display: flex;
+}
+
+.lg-screen h1 {
+  font-family: 'Great Vibes', 'Dancing Script', cursive;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  color: #c9184a;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.lg-screen p {
+  font-size: 1.2rem;
+  color: #590d22;
+  margin-bottom: 30px;
+}
+
+.lg-screen .lg-btn {
+  padding: 15px 40px;
+  font-size: 1.2rem;
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 5px 15px rgba(201, 24, 74, 0.3);
+}
+
+.lg-screen .lg-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(201, 24, 74, 0.4);
+}
+
+.lg-start-btn {
+  background: #ff4d6d;
+  color: white;
+}
+
+.lg-proposal-content {
+  animation: heartBeat 2s infinite;
+}
+
+.lg-proposal-content .lg-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.lg-yes-btn {
+  background: #2dc653 !important;
+  color: white !important;
+  font-size: 1.5rem !important;
+  padding: 20px 60px !important;
+}
+
+.lg-no-btn {
+  background: #ffb703 !important;
+  color: white !important;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.lg-celebration h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+.lg-celebration p {
+  font-size: 1.5rem;
+  color: #c9184a;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .page { padding: 70px 14px 90px; }
+  .page-content { padding: 20px; }
+  .rose-grid { grid-template-columns: 1fr; }
+  .choco-facts { grid-template-columns: 1fr; }
+  .teddy-messages { grid-template-columns: 1fr; }
+  .propose-quotes { grid-template-columns: 1fr; }
+  .hug-types { grid-template-columns: 1fr; }
+  .valentine-timeline { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .timeline-item { padding: 10px 4px; }
+  .timeline-item .tl-icon { font-size: 1.3rem; }
+  .timeline-item .tl-name { font-size: 0.6rem; }
+  .timeline-item .tl-day { font-size: 0.55rem; }
+  .promise-card { padding: 14px 16px; }
+  .finale-letter { padding: 24px 18px; }
+  #progress .dot { width: 6px; height: 6px; }
+  #progress { gap: 6px; }
+  .nav-btn { padding: 10px 24px; font-size: 0.78rem; }
+  .btn-propose { padding: 12px 28px; }
+  .propose-buttons { flex-direction: column; align-items: center; gap: 12px; }
+  .btn-no { width: 180px; }
+  .kiss-poem-card { padding: 18px; }
+  .valentine-banner { font-size: 1.3rem; }
+  .heart-big { font-size: 3rem; }
+  .lg-screen h1 { font-size: clamp(1.8rem, 6vw, 3rem); }
+  .lg-screen p { font-size: 1rem; }
+}
