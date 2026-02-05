@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Valentine's Week — A Love Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  overflow: hidden;
+  height: 100%;
+}
+
+body {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  color: #4a3333;
+  height: 100%;
+  overflow: hidden;
+  background: #1a0a0a;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   LOADING SCREEN
+   ═══════════════════════════════════════════ */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(135deg, #2d0a0a, #1a0505);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+#loader .heart-loader {
+  width: 60px; height: 60px;
+  animation: heartbeat 1s ease-in-out infinite;
+}
+#loader .heart-loader svg { width: 100%; height: 100%; fill: #e8456b; }
+#loader p {
+  margin-top: 24px;
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.6rem;
+  color: #e8a0a0;
+  letter-spacing: 1px;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.25); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.2); }
+}
+
+/* ═══════════════════════════════════════════
+   MUSIC TOGGLE
+   ═══════════════════════════════════════════ */
+#music-toggle {
+  position: fixed;
+  top: 20px; right: 20px;
+  z-index: 1000;
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease;
+  color: #f0c8c8;
+  font-size: 18px;
+}
+#music-toggle:hover { background: rgba(200,80,80,0.35); border-color: rgba(255,255,255,0.4); }
+#music-toggle .bars {
+  display: flex; align-items: center; gap: 2.5px; height: 18px;
+}
+#music-toggle .bars span {
+  display: block; width: 3px; background: #f0c8c8; border-radius: 2px;
+  animation: none; height: 6px;
+}
+#music-toggle.playing .bars span { animation: bar-bounce 0.8s ease-in-out infinite alternate; }
+#music-toggle.playing .bars span:nth-child(1) { animation-delay: 0s; }
+#music-toggle.playing .bars span:nth-child(2) { animation-delay: 0.15s; }
+#music-toggle.playing .bars span:nth-child(3) { animation-delay: 0.3s; }
+#music-toggle.playing .bars span:nth-child(4) { animation-delay: 0.45s; }
+@keyframes bar-bounce {
+  0% { height: 4px; }
+  100% { height: 18px; }
+}
+
+/* ═══════════════════════════════════════════
+   PROGRESS INDICATOR
+   ═══════════════════════════════════════════ */
+#progress {
+  position: fixed;
+  top: 22px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex; align-items: center; gap: 8px;
+}
+#progress .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transition: all 0.5s ease;
+  cursor: pointer;
+}
+#progress .dot.active {
+  background: #e8456b;
+  box-shadow: 0 0 10px rgba(232,69,107,0.6);
+  transform: scale(1.3);
+}
+#progress-text {
+  position: fixed;
+  top: 42px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* ═══════════════════════════════════════════
+   PAGE CONTAINER
+   ═══════════════════════════════════════════ */
+#pages-container {
+  width: 100%; height: 100%;
+  position: relative;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px 100px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+  text-align: center;
+}
+.page.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ═══════════════════════════════════════════
+   PAGE BACKGROUNDS
+   ═══════════════════════════════════════════ */
+.page--rose     { background: linear-gradient(160deg, #3d0f0f 0%, #2a0808 40%, #1c0f15 100%); }
+.page--propose  { background: linear-gradient(160deg, #2d0a1a 0%, #1a0510 40%, #250a20 100%); }
+.page--chocolate{ background: linear-gradient(160deg, #2a1508 0%, #1f0e05 40%, #1a0a04 100%); }
+.page--teddy    { background: linear-gradient(160deg, #2a1a10 0%, #1f1008 40%, #1a0c06 100%); }
+.page--promise  { background: linear-gradient(160deg, #1a0a1a 0%, #150818 40%, #0f0510 100%); }
+.page--hug      { background: linear-gradient(160deg, #2a1005 0%, #1f0a08 40%, #250f0a 100%); }
+.page--kiss     { background: linear-gradient(160deg, #2d0515 0%, #1a030a 40%, #20050f 100%); }
+.page--valentine{ background: linear-gradient(160deg, #2d0a0a 0%, #1a0505 40%, #200808 100%); }
+
+/* ═══════════════════════════════════════════
+   FLOATING ELEMENTS
+   ═══════════════════════════════════════════ */
+.page::before {
+  content: '';
+  position: absolute;
+  top: -150px; right: -150px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,69,107,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.page::after {
+  content: '';
+  position: absolute;
+  bottom: -100px; left: -100px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,100,80,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════
+   FLOATING HEARTS
+   ═══════════════════════════════════════════ */
+.floating-hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.floating-hearts .heart {
+  position: absolute;
+  bottom: -30px;
+  opacity: 0;
+  animation: floatUp linear infinite;
+  font-size: 14px;
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg) scale(0.5); }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.3; }
+  100% { opacity: 0; transform: translateY(-105vh) rotate(360deg) scale(1); }
+}
+
+/* ═══════════════════════════════════════════
+   CONTENT STYLING
+   ═══════════════════════════════════════════ */
+.page-content {
+  position: relative;
+  z-index: 2;
+  max-width: 580px;
+  width: 100%;
+}
+
+.day-label {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(232,160,160,0.5);
+  margin-bottom: 12px;
+  font-weight: 400;
+}
+
+.page-icon {
+  font-size: 3rem;
+  margin-bottom: 20px;
+  display: inline-block;
+  animation: gentlePulse 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 20px rgba(200,80,80,0.3));
+}
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.page-title {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  color: #f0c8c8;
+  margin-bottom: 8px;
+  line-height: 1.2;
+  text-shadow: 0 2px 30px rgba(200,80,80,0.2);
+}
+
+.page-subtitle {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  color: rgba(232,160,160,0.6);
+  font-style: italic;
+  margin-bottom: 32px;
+  letter-spacing: 1px;
+}
+
+.divider {
+  width: 50px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232,69,107,0.5), transparent);
+  margin: 0 auto 32px;
+}
+
+.page-message {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1rem, 3vw, 1.15rem);
+  line-height: 1.9;
+  color: rgba(240,200,200,0.85);
+  margin-bottom: 28px;
+  font-weight: 400;
+}
+
+.page-quote {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  color: #e8456b;
+  margin-bottom: 12px;
+  line-height: 1.4;
+  text-shadow: 0 2px 20px rgba(232,69,107,0.15);
+}
+
+.page-quote-attr {
+  font-size: 0.75rem;
+  color: rgba(232,160,160,0.4);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+
+/* ═══════════════════════════════════════════
+   PROMISE CARDS
+   ═══════════════════════════════════════════ */
+.promise-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+.promise-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(232,160,160,0.1);
+  border-radius: 14px;
+  padding: 18px 22px;
+  text-align: left;
+  backdrop-filter: blur(5px);
+  transition: all 0.4s ease;
+}
+.promise-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(232,69,107,0.25);
+  transform: translateY(-2px);
+}
+.promise-card .promise-num {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.4rem;
+  color: #e8456b;
+  margin-bottom: 4px;
+}
+.promise-card p {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.9rem;
+  color: rgba(240,200,200,0.8);
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   INTERACTIVE BUTTON (Propose Day)
+   ═══════════════════════════════════════════ */
+.btn-propose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 36px;
+  border: 1.5px solid rgba(232,69,107,0.5);
+  background: rgba(232,69,107,0.1);
+  color: #f0c8c8;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  backdrop-filter: blur(5px);
+  margin-bottom: 24px;
+  letter-spacing: 1px;
+}
+.btn-propose:hover {
+  background: rgba(232,69,107,0.25);
+  border-color: #e8456b;
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(232,69,107,0.2);
+}
+.btn-propose.clicked {
+  background: rgba(232,69,107,0.35);
+  border-color: #e8456b;
+  box-shadow: 0 0 40px rgba(232,69,107,0.3);
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 32px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.05);
+  color: rgba(240,200,200,0.7);
+  border-radius: 50px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 400;
+  backdrop-filter: blur(5px);
+  margin-top: 10px;
+}
+.nav-btn:hover {
+  border-color: rgba(232,69,107,0.5);
+  background: rgba(232,69,107,0.1);
+  color: #f0c8c8;
+  transform: translateY(-2px);
+}
+.nav-btn .arrow {
+  transition: transform 0.3s ease;
+  font-size: 1rem;
+}
+.nav-btn:hover .arrow { transform: translateX(4px); }
+
+.nav-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.nav-btn--back:hover .arrow { transform: translateX(-4px); }
+
+/* ═══════════════════════════════════════════
+   VALENTINE FINALE
+   ═══════════════════════════════════════════ */
+.finale-letter {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(232,160,160,0.1);
+  border-radius: 20px;
+  padding: 36px 28px;
+  margin-bottom: 32px;
+  backdrop-filter: blur(5px);
+  text-align: left;
+}
+.finale-letter .salutation {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.6rem;
+  color: #e8456b;
+  margin-bottom: 18px;
+}
+.finale-letter p {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  color: rgba(240,200,200,0.8);
+  line-height: 1.9;
+  margin-bottom: 14px;
+}
+.finale-letter .sign-off {
+  font-family: 'Great Vibes', cursive;
+  font-size: 1.4rem;
+  color: #e8456b;
+  margin-top: 24px;
+  text-align: right;
+}
+
+.btn-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 40px;
+  border: 1.5px solid rgba(232,69,107,0.5);
+  background: linear-gradient(135deg, rgba(232,69,107,0.15), rgba(200,80,80,0.1));
+  color: #f0c8c8;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+.btn-replay:hover {
+  background: linear-gradient(135deg, rgba(232,69,107,0.3), rgba(200,80,80,0.2));
+  border-color: #e8456b;
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(232,69,107,0.2);
+}
+
+/* ═══════════════════════════════════════════
+   CONFETTI CANVAS
+   ═══════════════════════════════════════════ */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════
+   REVEAL ANIMATIONS
+   ═══════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.15s; }
+.reveal-delay-2 { transition-delay: 0.3s; }
+.reveal-delay-3 { transition-delay: 0.45s; }
+.reveal-delay-4 { transition-delay: 0.6s; }
+.reveal-delay-5 { transition-delay: 0.75s; }
+.reveal-delay-6 { transition-delay: 0.9s; }
+.reveal-delay-7 { transition-delay: 1.05s; }
+.reveal-delay-8 { transition-delay: 1.2s; }
+
+/* ═══════════════════════════════════════════
+   EXPANDING HEARTS (Hug Day)
+   ═══════════════════════════════════════════ */
+.expanding-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.expanding-hearts .ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px; height: 80px;
+  border: 1px solid rgba(232,69,107,0.15);
+  border-radius: 50%;
+  animation: expandRing 4s ease-out infinite;
+}
+.expanding-hearts .ring:nth-child(2) { animation-delay: 1s; }
+.expanding-hearts .ring:nth-child(3) { animation-delay: 2s; }
+.expanding-hearts .ring:nth-child(4) { animation-delay: 3s; }
+@keyframes expandRing {
+  0% { width: 80px; height: 80px; opacity: 0.5; }
+  100% { width: 600px; height: 600px; opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════
+   SPARKLE (Valentine's Day)
+   ═══════════════════════════════════════════ */
+.sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sparkle {
+  position: absolute;
+  width: 4px; height: 4px;
+  background: #ffd700;
+  border-radius: 50%;
+  animation: twinkle 2s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(255,215,0,0.6);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .page { padding: 70px 18px 90px; }
+  .promise-card { padding: 14px 16px; }
+  .finale-letter { padding: 24px 18px; }
+  #progress .dot { width: 6px; height: 6px; }
+  #progress { gap: 6px; }
+  .nav-btn { padding: 10px 24px; font-size: 0.78rem; }
+  .btn-propose { padding: 12px 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOADER ═══════════════ -->
+<div id="loader">
+  <div class="heart-loader">
+    <svg viewBox="0 0 32 29.6">
+      <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2
+      c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+    </svg>
+  </div>
+  <p>Unfolding our love story...</p>
+</div>
+
+<!-- ═══════════════ MUSIC TOGGLE ═══════════════ -->
+<button id="music-toggle" title="Toggle music">
+  <div class="bars">
+    <span></span><span></span><span></span><span></span>
+  </div>
+</button>
+
+<!-- ═══════════════ PROGRESS ═══════════════ -->
+<div id="progress"></div>
+<div id="progress-text">Day 1 of 8</div>
+
+<!-- ═══════════════ FLOATING HEARTS ═══════════════ -->
+<div class="floating-hearts" id="floating-hearts"></div>
+
+<!-- ═══════════════ CONFETTI ═══════════════ -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ═══════════════ PAGES ═══════════════ -->
+<div id="pages-container">
+
+  <!-- ──────── PAGE 1: ROSE DAY ──────── -->
+  <div class="page page--rose active" data-page="0">
+    <div class="page-content">
+      <div class="day-label reveal">February 7th</div>
+      <div class="page-icon reveal reveal-delay-1">🌹</div>
+      <h1 class="page-title reveal reveal-delay-2">Rose Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">Where love begins</p>
+      <div class="divider reveal reveal-delay-3"></div>
+      <p class="page-message reveal reveal-delay-4">
+        Every great love story has a beginning — a single moment when the heart
+        recognizes someone it's been waiting for. This rose isn't just a flower.
+        It's the first word of a story that I never want to end.
+      </p>
+      <p class="page-quote reveal reveal-delay-5">"This rose is not just a flower — it's my heart choosing you."</p>
+      <p class="page-quote-attr reveal reveal-delay-5">— for you, always</p>
+      <button class="nav-btn reveal reveal-delay-6" onclick="goToPage(1)">
+        Next Day <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ──────── PAGE 2: PROPOSE DAY ──────── -->
+  <div class="page page--propose" data-page="1">
+    <div class="page-content">
+      <div class="day-label reveal">February 8th</div>
+      <div class="page-icon reveal reveal-delay-1">💍</div>
+      <h1 class="page-title reveal reveal-delay-2">Propose Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">A confession of the heart</p>
+      <div class="divider reveal reveal-delay-3"></div>
+      <p class="page-message reveal reveal-delay-4">
+        I've rehearsed these words a thousand times, but they never come out
+        perfectly — because love isn't about perfection. It's about choosing
+        someone with your whole heart, even when your voice trembles. So here it is,
+        simply and honestly: I choose you. Today, tomorrow, and every day the
+        universe gives us.
+      </p>
+      <button class="btn-propose reveal reveal-delay-5" id="btn-yes" onclick="handleYes(this)">
+        Say Yes 💍
+      </button>
+      <p class="page-quote reveal reveal-delay-6" id="propose-response" style="min-height:2em;"></p>
+      <div class="nav-group reveal reveal-delay-7">
+        <button class="nav-btn nav-btn--back" onclick="goToPage(0)">
+          <span class="arrow">←</span> Back
+        </button>
+        <button class="nav-btn" onclick="goToPage(2)">
+          Next Day <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── PAGE 3: CHOCOLATE DAY ──────── -->
+  <div class="page page--chocolate" data-page="2">
+    <div class="page-content">
+      <div class="day-label reveal">February 9th</div>
+      <div class="page-icon reveal reveal-delay-1">🍫</div>
+      <h1 class="page-title reveal reveal-delay-2">Chocolate Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">The sweetness of us</p>
+      <div class="divider reveal reveal-delay-3"></div>
+      <p class="page-message reveal reveal-delay-4">
+        They say chocolate releases the same chemicals as falling in love.
+        Maybe that's why you remind me of everything sweet — the first bite
+        of something you've been craving, the warmth that starts from your chest
+        and spreads everywhere. You make life taste better just by being in it.
+      </p>
+      <p class="page-quote reveal reveal-delay-5">"You are the sweetness I never knew I was missing."</p>
+      <p class="page-quote-attr reveal reveal-delay-5">— with love</p>
+      <div class="nav-group reveal reveal-delay-6">
+        <button class="nav-btn nav-btn--back" onclick="goToPage(1)">
+          <span class="arrow">←</span> Back
+        </button>
+        <button class="nav-btn" onclick="goToPage(3)">
+          Next Day <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── PAGE 4: TEDDY DAY ──────── -->
+  <div class="page page--teddy" data-page="3">
+    <div class="page-content">
+      <div class="day-label reveal">February 10th</div>
+      <div class="page-icon reveal reveal-delay-1">🧸</div>
+      <h1 class="page-title reveal reveal-delay-2">Teddy Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">Comfort in every moment</p>
+      <div class="divider reveal reveal-delay-3"></div>
+      <p class="page-message reveal reveal-delay-4">
+        When the world feels too loud and the nights feel too long,
+        I want to be the comfort you reach for. The warmth that wraps around
+        you when you need it most. Not just on the easy days — but especially
+        on the hard ones. Think of this as a little reminder: you are never
+        alone, because my heart is always right beside yours.
+      </p>
+      <p class="page-quote reveal reveal-delay-5">"Hold this close — it carries all my warmth until I can hold you myself."</p>
+      <p class="page-quote-attr reveal reveal-delay-5">— yours</p>
+      <div class="nav-group reveal reveal-delay-6">
+        <button class="nav-btn nav-btn--back" onclick="goToPage(2)">
+          <span class="arrow">←</span> Back
+        </button>
+        <button class="nav-btn" onclick="goToPage(4)">
+          Next Day <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── PAGE 5: PROMISE DAY ──────── -->
+  <div class="page page--promise" data-page="4">
+    <div class="page-content">
+      <div class="day-label reveal">February 11th</div>
+      <div class="page-icon reveal reveal-delay-1">🤞</div>
+      <h1 class="page-title reveal reveal-delay-2">Promise Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">Words I will live by</p>
+      <div class="divider reveal reveal-delay-3"></div>
+      <p class="page-message reveal reveal-delay-4">
+        Promises aren't just words — they're the architecture of trust.
+        Here are the ones I make to you, not because they're easy,
+        but because you're worth every effort.
+      </p>
+      <div class="promise-cards">
+        <div class="promise-card reveal reveal-delay-4">
+          <div class="promise-num">Promise One</div>
+          <p>I will always listen — not to reply, but to understand. Your words, your silence, your feelings — they all matter to me.</p>
+        </div>
+        <div class="promise-card reveal reveal-delay-5">
+          <div class="promise-num">Promise Two</div>
+          <p>I will choose us, even on the days when love feels like work. The hard conversations, the growing pains — I'm not going anywhere.</p>
+        </div>
+        <div class="promise-card reveal reveal-delay-6">
+          <div class="promise-num">Promise Three</div>
+          <p>I will never stop trying to make you smile. In small ways, in silly ways, in ways only we understand.</p>
+        </div>
+        <div class="promise-card reveal reveal-delay-7">
+          <div class="promise-num">Promise Four</div>
+          <p>I will protect your peace. Your heart is safe with me — today, tomorrow, and every day after.</p>
+        </div>
+        <div class="promise-card reveal reveal-delay-8">
+          <div class="promise-num">Promise Five</div>
+          <p>I will grow with you — not apart. Side by side, becoming better versions of ourselves, together.</p>
+        </div>
+      </div>
+      <div class="nav-group reveal reveal-delay-8">
+        <button class="nav-btn nav-btn--back" onclick="goToPage(3)">
+          <span class="arrow">←</span> Back
+        </button>
+        <button class="nav-btn" onclick="goToPage(5)">
+          Next Day <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── PAGE 6: HUG DAY ──────── -->
+  <div class="page page--hug" data-page="5">
+    <div class="expanding-hearts">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+    </div>
+    <div class="page-content">
+      <div class="day-label reveal">February 12th</div>
+      <div class="page-icon reveal reveal-delay-1">🤗</div>
+      <h1 class="page-title reveal reveal-delay-2">Hug Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">Where words aren't enough</p>
+      <div class="divider reveal reveal-delay-3"></div>
+      <p class="page-message reveal reveal-delay-4">
+        Some things can't be said with words — they can only be felt.
+        A hug is a conversation between two hearts, saying everything
+        that language fails to capture. When I hold you, the world
+        gets quieter. The noise fades. And all that's left is us —
+        safe, close, and exactly where we belong.
+      </p>
+      <p class="page-quote reveal reveal-delay-5">"Until I can hold you again, let this reach across the distance and wrap around you."</p>
+      <p class="page-quote-attr reveal reveal-delay-5">— with all my warmth</p>
+      <div class="nav-group reveal reveal-delay-6">
+        <button class="nav-btn nav-btn--back" onclick="goToPage(4)">
+          <span class="arrow">←</span> Back
+        </button>
+        <button class="nav-btn" onclick="goToPage(6)">
+          Next Day <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── PAGE 7: KISS DAY ──────── -->
+  <div class="page page--kiss" data-page="6">
+    <div class="page-content">
+      <div class="day-label reveal">February 13th</div>
+      <div class="page-icon reveal reveal-delay-1">💋</div>
+      <h1 class="page-title reveal reveal-delay-2">Kiss Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">Poetry without words</p>
+      <div class="divider reveal reveal-delay-3"></div>
+      <p class="page-message reveal reveal-delay-4">
+        A kiss is the shortest distance between two souls.
+        It's the moment language dissolves and something deeper takes over —
+        a quiet kind of magic that says <em>I'm yours</em> without making a sound.
+        Every kiss with you feels like coming home to a place
+        I didn't know existed until I found you.
+      </p>
+      <p class="page-quote reveal reveal-delay-5">"Some people search their whole lives for what I feel when you're close to me."</p>
+      <p class="page-quote-attr reveal reveal-delay-5">— endlessly yours</p>
+      <div class="nav-group reveal reveal-delay-6">
+        <button class="nav-btn nav-btn--back" onclick="goToPage(5)">
+          <span class="arrow">←</span> Back
+        </button>
+        <button class="nav-btn" onclick="goToPage(7)">
+          Next Day <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── PAGE 8: VALENTINE'S DAY ──────── -->
+  <div class="page page--valentine" data-page="7">
+    <div class="sparkles" id="sparkles"></div>
+    <div class="page-content">
+      <div class="day-label reveal">February 14th</div>
+      <div class="page-icon reveal reveal-delay-1" style="font-size:3.4rem;">❤️</div>
+      <h1 class="page-title reveal reveal-delay-2">Valentine's Day</h1>
+      <p class="page-subtitle reveal reveal-delay-3">The day that celebrates us</p>
+      <div class="divider reveal reveal-delay-3"></div>
+
+      <div class="finale-letter reveal reveal-delay-4">
+        <div class="salutation">My Dearest,</div>
+        <p>
+          If you've made it through every page, then you've walked through
+          the chapters of what you mean to me. From the first rose to this
+          final letter, every word was written with you in my heart.
+        </p>
+        <p>
+          You are not just someone I love — you are the reason I understand
+          what love means. You've turned ordinary days into memories I'll
+          carry forever, and quiet moments into the most beautiful parts of my life.
+        </p>
+        <p>
+          This website isn't just pixels on a screen. It's a love letter I
+          wanted to build for you — something you can come back to whenever
+          you need a reminder that someone out there thinks the world of you.
+        </p>
+        <p>
+          Thank you for being my favorite chapter, my favorite person,
+          and the love I never want to live without.
+        </p>
+        <div class="sign-off">Forever & always yours ♥</div>
+      </div>
+
+      <p class="page-quote reveal reveal-delay-5">"This isn't just Valentine's Day — it's us."</p>
+      <p class="page-quote-attr reveal reveal-delay-5">— now and always</p>
+
+      <button class="btn-replay reveal reveal-delay-6" onclick="goToPage(0)">
+        ♥ Replay Our Love Story
+      </button>
+
+      <div class="reveal reveal-delay-7">
+        <button class="nav-btn nav-btn--back" onclick="goToPage(6)">
+          <span class="arrow">←</span> Back
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let currentPage = 0;
+const totalPages = 8;
+let isTransitioning = false;
+let musicPlaying = false;
+let audioCtx, gainNode;
+
+// ═══════════════════════════════════════════
+// LOADER
+// ═══════════════════════════════════════════
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    triggerReveal(0);
+  }, 1800);
+});
+
+// ═══════════════════════════════════════════
+// PROGRESS DOTS
+// ═══════════════════════════════════════════
+(function initProgress() {
+  const cont = document.getElementById('progress');
+  for (let i = 0; i < totalPages; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goToPage(i));
+    cont.appendChild(dot);
+  }
+})();
+
+function updateProgress(idx) {
+  const dots = document.querySelectorAll('#progress .dot');
+  dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  const dayNames = ['Rose Day', 'Propose Day', 'Chocolate Day', 'Teddy Day',
+                     'Promise Day', 'Hug Day', 'Kiss Day', "Valentine's Day"];
+  document.getElementById('progress-text').textContent =
+    `Day ${idx + 1} of 8 — ${dayNames[idx]}`;
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goToPage(idx) {
+  if (isTransitioning || idx === currentPage || idx < 0 || idx >= totalPages) return;
+  isTransitioning = true;
+
+  const pages = document.querySelectorAll('.page');
+  // Hide current
+  pages[currentPage].classList.remove('active');
+  resetReveal(currentPage);
+
+  // Show new
+  currentPage = idx;
+  pages[currentPage].classList.add('active');
+  updateProgress(idx);
+
+  setTimeout(() => {
+    triggerReveal(idx);
+    isTransitioning = false;
+    // Scroll page to top
+    pages[currentPage].scrollTop = 0;
+  }, 100);
+
+  // Valentine's Day confetti
+  if (idx === 7) {
+    setTimeout(() => launchConfetti(), 600);
+  }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    if (currentPage < totalPages - 1) goToPage(currentPage + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    if (currentPage > 0) goToPage(currentPage - 1);
+  }
+});
+
+// Touch swipe
+let touchStartX = 0, touchStartY = 0;
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 60) {
+    if (dx < 0 && currentPage < totalPages - 1) goToPage(currentPage + 1);
+    else if (dx > 0 && currentPage > 0) goToPage(currentPage - 1);
+  }
+}, { passive: true });
+
+// ═══════════════════════════════════════════
+// REVEAL ANIMATIONS
+// ═══════════════════════════════════════════
+function triggerReveal(pageIdx) {
+  const page = document.querySelectorAll('.page')[pageIdx];
+  page.querySelectorAll('.reveal').forEach(el => el.classList.add('show'));
+}
+function resetReveal(pageIdx) {
+  const page = document.querySelectorAll('.page')[pageIdx];
+  page.querySelectorAll('.reveal').forEach(el => el.classList.remove('show'));
+}
+
+// ═══════════════════════════════════════════
+// FLOATING HEARTS
+// ═══════════════════════════════════════════
+(function initHearts() {
+  const container = document.getElementById('floating-hearts');
+  const symbols = ['♥', '♡', '❤', '💕'];
+  for (let i = 0; i < 15; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.animationDuration = (8 + Math.random() * 12) + 's';
+    heart.style.animationDelay = (Math.random() * 15) + 's';
+    heart.style.fontSize = (10 + Math.random() * 12) + 'px';
+    heart.style.color = `hsla(${340 + Math.random() * 30}, 70%, ${60 + Math.random() * 20}%, 0.4)`;
+    container.appendChild(heart);
+  }
+})();
+
+// ═══════════════════════════════════════════
+// SPARKLES (Valentine's page)
+// ═══════════════════════════════════════════
+(function initSparkles() {
+  const container = document.getElementById('sparkles');
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    s.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    const hue = Math.random() > 0.5 ? '45' : '0';
+    s.style.background = `hsl(${hue}, 100%, ${70 + Math.random() * 20}%)`;
+    s.style.boxShadow = `0 0 6px hsla(${hue}, 100%, 70%, 0.6)`;
+    container.appendChild(s);
+  }
+})();
+
+// ═══════════════════════════════════════════
+// PROPOSE DAY BUTTON
+// ═══════════════════════════════════════════
+function handleYes(btn) {
+  btn.classList.add('clicked');
+  btn.innerHTML = '💖 You said Yes!';
+  document.getElementById('propose-response').innerHTML =
+    'You just made me the happiest person in the world.';
+  // Mini confetti
+  launchConfetti(80);
+}
+
+// ═══════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════
+function launchConfetti(count = 150) {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#e8456b', '#f0c8c8', '#ffd700', '#ff6b8a', '#ff9eb5', '#c8456b', '#ffb6c1'];
+
+  for (let i = 0; i < count; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 200,
+      w: 4 + Math.random() * 6,
+      h: 8 + Math.random() * 8,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 1.5 + Math.random() * 3,
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 8,
+      opacity: 1
+    });
+  }
+
+  let frame;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    pieces.forEach(p => {
+      if (p.opacity <= 0) return;
+      alive = true;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.04;
+      p.rotation += p.rotSpeed;
+      if (p.y > canvas.height - 50) p.opacity -= 0.02;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.globalAlpha = Math.max(0, p.opacity);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    if (alive) frame = requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  if (frame) cancelAnimationFrame(frame);
+  draw();
+}
+
+// ═══════════════════════════════════════════
+// MUSIC — Web Audio API soft ambient piano
+// ═══════════════════════════════════════════
+const musicBtn = document.getElementById('music-toggle');
+
+function initAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  gainNode = audioCtx.createGain();
+  gainNode.gain.value = 0.12;
+  gainNode.connect(audioCtx.destination);
+}
+
+function playNote(freq, startTime, duration) {
+  const osc = audioCtx.createOscillator();
+  const noteGain = audioCtx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+
+  noteGain.gain.setValueAtTime(0, startTime);
+  noteGain.gain.linearRampToValueAtTime(0.3, startTime + 0.08);
+  noteGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+  osc.connect(noteGain);
+  noteGain.connect(gainNode);
+
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+}
+
+function playMelody() {
+  if (!audioCtx || !musicPlaying) return;
+
+  const now = audioCtx.currentTime;
+  // Soft romantic melody — C major / Am feel
+  const melody = [
+    // Phrase 1
+    [261.63, 0, 1.2],    // C4
+    [329.63, 1.2, 1.0],  // E4
+    [392.00, 2.2, 1.4],  // G4
+    [440.00, 3.6, 1.0],  // A4
+    [392.00, 4.6, 1.6],  // G4
+    [349.23, 6.2, 1.0],  // F4
+    [329.63, 7.2, 1.4],  // E4
+    [293.66, 8.6, 1.8],  // D4
+    // Phrase 2
+    [261.63, 10.4, 1.2], // C4
+    [293.66, 11.6, 0.8], // D4
+    [329.63, 12.4, 1.4], // E4
+    [392.00, 13.8, 1.0], // G4
+    [349.23, 14.8, 1.4], // F4
+    [329.63, 16.2, 1.0], // E4
+    [293.66, 17.2, 1.0], // D4
+    [261.63, 18.2, 2.2], // C4
+    // Phrase 3 — higher
+    [392.00, 20.4, 1.0], // G4
+    [440.00, 21.4, 1.0], // A4
+    [523.25, 22.4, 1.4], // C5
+    [493.88, 23.8, 1.0], // B4
+    [440.00, 24.8, 1.4], // A4
+    [392.00, 26.2, 1.0], // G4
+    [349.23, 27.2, 1.0], // F4
+    [329.63, 28.2, 2.0], // E4
+    // Resolve
+    [293.66, 30.2, 1.0], // D4
+    [261.63, 31.2, 2.4], // C4
+  ];
+
+  // Add gentle pad (quiet chord tones)
+  const padNotes = [
+    [130.81, 0, 10],   // C3
+    [196.00, 0, 10],   // G3
+    [164.81, 10, 10],  // E3
+    [196.00, 10, 10],  // G3
+    [174.61, 20, 8],   // F3
+    [220.00, 20, 8],   // A3
+    [130.81, 28, 6],   // C3
+    [196.00, 28, 6],   // G3
+  ];
+
+  melody.forEach(([freq, time, dur]) => playNote(freq, now + time, dur));
+
+  padNotes.forEach(([freq, time, dur]) => {
+    const osc = audioCtx.createOscillator();
+    const ng = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    ng.gain.setValueAtTime(0, now + time);
+    ng.gain.linearRampToValueAtTime(0.06, now + time + 0.5);
+    ng.gain.linearRampToValueAtTime(0.06, now + time + dur - 0.5);
+    ng.gain.linearRampToValueAtTime(0, now + time + dur);
+    osc.connect(ng);
+    ng.connect(gainNode);
+    osc.start(now + time);
+    osc.stop(now + time + dur);
+  });
+
+  // Loop
+  setTimeout(() => {
+    if (musicPlaying) playMelody();
+  }, 34000);
+}
+
+musicBtn.addEventListener('click', () => {
+  if (!audioCtx) initAudio();
+
+  musicPlaying = !musicPlaying;
+  musicBtn.classList.toggle('playing', musicPlaying);
+
+  if (musicPlaying) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    playMelody();
+  }
+});
+
+// ═══════════════════════════════════════════
+// RESIZE CONFETTI CANVAS
+// ═══════════════════════════════════════════
+window.addEventListener('resize', () => {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
