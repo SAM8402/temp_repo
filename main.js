@@ -253,41 +253,30 @@ function handleNo() {
 }
 
 // ═══════════════════════════════════════════
-// PROMISE DAY — SAVE PROMISE
+// PROMISE DAY — SAVE PROMISE (using localStorage)
 // ═══════════════════════════════════════════
-async function savePromise() {
+function savePromise() {
   const textarea = document.getElementById('promiseText');
   const text = textarea.value.trim();
   const savedMessage = document.getElementById('promiseSaved');
 
   if (text) {
     try {
-      const response = await fetch('/save-promise', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ promiseText: text }),
-      });
+      // Save to localStorage (persists in browser)
+      localStorage.setItem('valentinePromise', text);
 
-      const data = await response.json();
-
-      if (response.ok) {
-        savedMessage.textContent = `✨ ${data.message} ✨`;
-        savedMessage.style.color = '#e91e63';
-      } else {
-        throw new Error(data.message || 'Failed to save promise.');
-      }
+      savedMessage.textContent = '✨ Your promise has been sealed with love! ✨';
+      savedMessage.style.color = '#e91e63';
     } catch (error) {
       console.error('Error saving promise:', error);
       savedMessage.textContent = `🚨 Error: ${error.message}`;
       savedMessage.style.color = '#e57373';
     } finally {
       savedMessage.style.display = 'block';
-      savedMessage.style.animation = 'none'; // Reset animation
-      savedMessage.offsetHeight; // Trigger reflow
-      savedMessage.style.animation = ''; // Re-apply animation if desired (CSS animation should handle this)
-      setTimeout(() => { savedMessage.style.display = 'none'; }, 5000); // Hide after a few seconds
+      savedMessage.style.animation = 'none';
+      savedMessage.offsetHeight;
+      savedMessage.style.animation = '';
+      setTimeout(() => { savedMessage.style.display = 'none'; }, 5000);
     }
   } else {
     savedMessage.textContent = 'Please write your promise first!';
@@ -295,52 +284,42 @@ async function savePromise() {
     savedMessage.style.color = '#e57373';
     setTimeout(() => {
       savedMessage.style.display = 'none';
-      savedMessage.style.color = '#e91e63'; // Reset color
-      savedMessage.textContent = '✨ Your promise has been sealed with love! ✨'; // Reset text
+      savedMessage.style.color = '#e91e63';
+      savedMessage.textContent = '✨ Your promise has been sealed with love! ✨';
     }, 2000);
   }
 }
 
 // ═══════════════════════════════════════════
-// Load promise on page load
+// Load promise on page load (using localStorage for GitHub Pages compatibility)
 // ═══════════════════════════════════════════
-window.addEventListener('DOMContentLoaded', async () => {
+window.addEventListener('DOMContentLoaded', () => {
     // Initial page load reveal (from original code)
     setTimeout(() => {
         document.getElementById('loader').classList.add('hidden');
         triggerReveal(0);
     }, 1800);
 
-    // Fetch saved promise from server
+    // Load saved promise from localStorage
     try {
-        const response = await fetch('/get-promise');
         const textarea = document.getElementById('promiseText');
         const savedMessage = document.getElementById('promiseSaved');
+        const savedPromise = localStorage.getItem('valentinePromise');
 
-        if (response.ok) {
-            const promiseText = await response.text();
-            if (textarea) textarea.value = promiseText;
+        if (savedPromise) {
+            if (textarea) textarea.value = savedPromise;
             if (savedMessage) {
-                savedMessage.textContent = '✨ Your last promise was loaded from the server! ✨';
+                savedMessage.textContent = '✨ Your last promise was loaded! ✨';
                 savedMessage.style.color = '#e91e63';
                 savedMessage.style.display = 'block';
                 setTimeout(() => { savedMessage.style.display = 'none'; }, 3000);
             }
-        } else if (response.status === 404) {
-            console.log('No promise found on server.');
-            if (textarea) textarea.value = '';
         } else {
-            throw new Error('Failed to load promise from server.');
+            console.log('No saved promise found.');
+            if (textarea) textarea.value = '';
         }
     } catch (error) {
         console.error('Error loading promise:', error);
-        const savedMessage = document.getElementById('promiseSaved');
-        if (savedMessage) {
-            savedMessage.textContent = `🚨 Error loading promise: ${error.message}`;
-            savedMessage.style.color = '#e57373';
-            savedMessage.style.display = 'block';
-            setTimeout(() => { savedMessage.style.display = 'none'; }, 5000);
-        }
     }
 });
 
